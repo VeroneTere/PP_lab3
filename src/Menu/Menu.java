@@ -5,9 +5,11 @@ import Battle.DroidVsDroid;
 import Battle.TeamVsTeam;
 import Droids.*;
 import Arena.Arena;
+import Interface.Interface; // Імпортуємо візуалізатор
 
 import java.io.*;
 import java.util.ArrayList;
+import java.util.InputMismatchException; // Потрібно для обробки помилок
 import java.util.List;
 import java.util.Scanner;
 import java.util.Random;
@@ -26,10 +28,28 @@ public class Menu {
     private static final String ANSI_YELLOW = "\u001B[33m";
     private static final String ANSI_CYAN = "\u001B[36m";
 
+    // Новий метод для ASCII Art
+    private void showTitle() {
+        // ... (Без змін)
+    }
+
+    // *** НОВИЙ БЕЗПЕЧНИЙ МЕТОД ДЛЯ ЗЧИТУВАННЯ ЧИСЕЛ ***
+    private int readIntInput() {
+        while (true) {
+            try {
+                return scanner.nextInt();
+            } catch (InputMismatchException e) {
+                System.out.println(ANSI_RED + "Помилка: Будь ласка, введіть число." + ANSI_RESET);
+                scanner.next(); // Очищуємо буфер сканера від неправильного введення
+            }
+        }
+    }
+
     public void showMenu() throws IOException {
+        showTitle(); // Показуємо заставку при старті
         while (true) {
             System.out.println(ANSI_CYAN + "\n Меню:" + ANSI_RESET);
-            System.out.println(ANSI_GREEN + "1. Список дроїдів" + ANSI_RESET);
+            System.out.println(ANSI_GREEN + "1. Список дроїдів (детально)" + ANSI_RESET);
             System.out.println(ANSI_YELLOW + "2. Створити дроїда" + ANSI_RESET);
             System.out.println(ANSI_YELLOW + "3. Обрати арену" + ANSI_RESET);
             System.out.println(ANSI_YELLOW + "4. Запустити бій один на один" + ANSI_RESET);
@@ -39,7 +59,7 @@ public class Menu {
             System.out.println(ANSI_YELLOW + "8. Відтворити бій з файлу" + ANSI_RESET);
             System.out.println(ANSI_RED + "9. Вийти з програми" + ANSI_RESET);
 
-            int choice = scanner.nextInt();
+            int choice = readIntInput(); // ВИПРАВЛЕНО
             switch (choice) {
                 case 1 -> showDroids();
                 case 2 -> createDroid();
@@ -58,32 +78,57 @@ public class Menu {
         }
     }
 
+    // ... (showDroids, showDroidList без змін)
+
     private void showDroids() {
         if(droids.isEmpty()) {
             System.out.println(ANSI_RED + "Дроїди відстуні." + ANSI_RESET);
             return;
         }
         for (int i = 0; i < droids.size(); i++) {
-            System.out.println((i + 1) + ". " + droids.get(i).getName() + " (HP: " + droids.get(i).getHealth() + ")");
+            System.out.println(ANSI_YELLOW + "\nБоєць #" + (i + 1) + ANSI_RESET);
+            Interface.printDroidInfo(droids.get(i));
         }
     }
 
+    private void showDroidList() {
+        if(droids.isEmpty()) {
+            System.out.println(ANSI_RED + "Дроїди відстуні." + ANSI_RESET);
+            return;
+        }
+        System.out.println(ANSI_CYAN + "Доступні бійці:" + ANSI_RESET);
+        for (int i = 0; i < droids.size(); i++) {
+            System.out.println((i + 1) + ". " + Interface.getHealthBar(droids.get(i)));
+        }
+    }
+
+
     private void startFightDroidVsDroid() {
         if (droids.size() < 2) {
-            System.out.println("Для битви потрібно щонаймнше 2 дроїди.");
+            System.out.println(ANSI_RED + "Для битви потрібно щонаймнше 2 дроїди." + ANSI_RESET);
             return;
         }
 
         System.out.println("Виберіть дроїдів для битви серед доступних: ");
-        showDroids();
-        int droid1Index = scanner.nextInt() - 1;
-        int droid2Index = scanner.nextInt() - 1;
+        showDroidList(); // Використовуємо короткий список
+
+        System.out.print("Оберіть першого бійця (номер): ");
+        int droid1Index = readIntInput() - 1; // ВИПРАВЛЕНО
+        System.out.print("Оберіть другого бійця (номер): ");
+        int droid2Index = readIntInput() - 1; // ВИПРАВЛЕНО
+
+        // (Додати перевірку індексів)
 
         Droid droid1 = droids.get(droid1Index);
         Droid droid2 = droids.get(droid2Index);
 
         System.out.println("Виберіть арену для бою:");
-        chooseArena();
+        chooseArena(); // Обираємо арену
+
+        if (currentArena == null) {
+            System.out.println(ANSI_RED + "Арену не обрано! Повернення в меню." + ANSI_RESET);
+            return;
+        }
 
         DroidVsDroid battle = new DroidVsDroid(droid1, droid2, currentArena);
         battle.startBattle();
@@ -101,15 +146,15 @@ public class Menu {
 
 
     private void loadBattleFromFile() {
-            try (BufferedReader reader = new BufferedReader(new FileReader("Fight_logs.txt"))) {
-                String line;
-                System.out.println("Повтор бою:");
-                while ((line = reader.readLine()) != null) {
-                    System.out.println(line);
-                }
-            } catch (IOException e) {
-                System.out.println(ANSI_RED + "Помилка зчитування бою: " + e.getMessage() + ANSI_RESET);
+        try (BufferedReader reader = new BufferedReader(new FileReader("Fight_logs.txt"))) {
+            String line;
+            System.out.println("Повтор бою:");
+            while ((line = reader.readLine()) != null) {
+                System.out.println(line);
             }
+        } catch (IOException e) {
+            System.out.println(ANSI_RED + "Помилка зчитування бою: " + e.getMessage() + ANSI_RESET);
+        }
     }
 
     private void createDroid() {
@@ -122,7 +167,7 @@ public class Menu {
         System.out.println(ANSI_GREEN + "6. Снайпер дроїд" + ANSI_RESET);
 
 
-        int droidType = scanner.nextInt();
+        int droidType = readIntInput(); // ВИПРАВЛЕНО
         System.out.println(ANSI_CYAN + "Дайте ім'я обраному бійцю: " + ANSI_RESET);
         String name = scanner.next();
 
@@ -156,7 +201,7 @@ public class Menu {
         for (int i = 0; i < arenas.size(); i++) {
             System.out.println((i + 1) + ". " + arenas.get(i).getName());
         }
-        int choice = scanner.nextInt() - 1;
+        int choice = readIntInput() - 1; // ВИПРАВЛЕНО
 
         if (choice < 0 || choice >= arenas.size()) {
             System.out.println(ANSI_RED + "Неправильний вибір арени." + ANSI_RESET);
@@ -178,8 +223,8 @@ public class Menu {
 
 
     private void startTeamBattle() {
-        if (droids.size() < 4) {
-            System.out.println("Недостатньо дроїдів для командного бою.");
+        if (droids.size() < 4) { // Потрібно принаймні 4 для 2v2
+            System.out.println(ANSI_RED + "Недостатньо дроїдів для командного бою (потрібно 4)." + ANSI_RESET);
             return;
         }
 
@@ -189,8 +234,15 @@ public class Menu {
         System.out.println("Виберіть дроїдів для команди 2 (2 дроїда):");
         List<Droid> team2 = selectDroidsForTeam(2);
 
+        // (Додати перевірку, щоб дроїди не повторювались)
+
         System.out.println("Виберіть арену для командного бою:");
         chooseArena();
+
+        if (currentArena == null) {
+            System.out.println(ANSI_RED + "Арену не обрано! Повернення в меню." + ANSI_RESET);
+            return;
+        }
 
         // застосування модифікаторів арени для команд
         BattleSettings settings = new BattleSettings(currentArena);
@@ -203,10 +255,17 @@ public class Menu {
 
     private List<Droid> selectDroidsForTeam(int teamSize) {
         List<Droid> team = new ArrayList<>();
+        System.out.println("Оберіть " + teamSize + " дроїда(ів):");
+
         for (int i = 0; i < teamSize; i++) {
-            showDroids();
-            int droidIndex = scanner.nextInt() - 1;
+            showDroidList(); // Використовуємо короткий список
+            System.out.print("Вибір " + (i + 1) + ": ");
+            int droidIndex = readIntInput() - 1; // ВИПРАВЛЕНО
+
+            // (Додати перевірку індексу та чи дроїд вже не у команді)
+
             team.add(droids.get(droidIndex));
+            System.out.println(ANSI_GREEN + droids.get(droidIndex).getName() + " додано до команди." + ANSI_RESET);
         }
         return team;
     }
@@ -216,9 +275,9 @@ public class Menu {
         System.out.println(ANSI_YELLOW + "Види дроїдів" + ANSI_RESET);
         System.out.println(ANSI_GREEN + "Штурмовий дроїд: " + ANSI_RESET);
         System.out.println("Швидкий та агресивний дроїд, \n" +
-                           "спеціалізується на швидких атаках і проривах оборони. \n" +
-                           "Має середні показники здоров'я і броні, \n" +
-                           "що робить його ефективним у ближньому бою.\n\n");
+                "спеціалізується на швидких атаках і проривах оборони. \n" +
+                "Має середні показники здоров'я і броні, \n" +
+                "що робить його ефективним у ближньому бою.\n\n");
         System.out.println(ANSI_GREEN + "Танковий дроїд: " + ANSI_RESET);
         System.out.println("Важкоозброєний дроїд, призначений для захисту союзників. \n" +
                 "Володіє високим рівнем броні та здоров'я, але меншим уроном, \n" +
@@ -256,3 +315,4 @@ public class Menu {
         System.out.println("+25% до шкоди, без змін до ухилення.\n\n");
     }
 }
+

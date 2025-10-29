@@ -2,6 +2,7 @@ package Battle;
 
 import Droids.Droid;
 import Arena.Arena;
+import Interface.Interface; // Імпортуємо візуалізатор
 
 public class DroidVsDroid {
     private Droid droid1;
@@ -17,28 +18,48 @@ public class DroidVsDroid {
     }
 
     public void startBattle() {
-        StringBuilder battleLog = new StringBuilder();
-        battleLog.append("Початок битви: ").append(droid1.getName()).append(" та ").append(droid2.getName()).append("\n");
+        // StringBuilder battleLog = new StringBuilder(); // Більше не потрібен
+        Interface.printBattleStart(droid1.getName(), droid2.getName());
+        System.out.println(Interface.getHealthBar(droid1));
+        System.out.println(Interface.getHealthBar(droid2) + "\n");
+
         while (droid1.isAlive() && droid2.isAlive()) {
+
             // Атака дроїда 1
             int damage1 = droid1.attack();
-            if (!droid2.takeDamage(damage1)) {
-                battleLog.append(droid1.getName()).append(" наносить удар ").append(droid2.getName())
-                        .append(" зазнає ").append(damage1).append(" шкоди! \n");
+            boolean avoided1 = droid2.takeDamage(damage1);
+            Interface.printAttack(droid1.getName(), droid2.getName(), damage1, avoided1);
+            if (!avoided1) {
+                System.out.println("  " + Interface.getHealthBar(droid2));
             }
 
-            if (!droid2.isAlive()) break;
+            if (!droid2.isAlive()) {
+                Interface.printDeath(droid2.getName());
+                break;
+            }
 
             // Атака дроїда 2
             int damage2 = droid2.attack();
-            if (!droid1.takeDamage(damage2)) {
-                battleLog.append(droid2.getName()).append(" наносить удар ").append(droid1.getName())
-                        .append(" зазнає ").append(damage2).append(" шкоди! \n");
+            boolean avoided2 = droid1.takeDamage(damage2);
+            Interface.printAttack(droid2.getName(), droid1.getName(), damage2, avoided2);
+            if (!avoided2) {
+                System.out.println("  " + Interface.getHealthBar(droid1));
+            }
+
+            if (!droid1.isAlive()) {
+                Interface.printDeath(droid1.getName());
+                break;
+            }
+
+            // Додамо паузу, щоб бій було видно
+            try {
+                Thread.sleep(1000); // Пауза 1 секунда
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
             }
         }
 
-        battleLog.append(droid1.isAlive() ? droid1.getName() : droid2.getName())
-                .append(" перемагає у битві!\n");
-        System.out.println(battleLog.toString());
+        Interface.printWinner(droid1.isAlive() ? droid1.getName() : droid2.getName());
+        // System.out.println(battleLog.toString()); // Більше не потрібно
     }
 }
