@@ -6,22 +6,22 @@ public abstract class Droid {
 
     private String name;
     private int health;
-    private int maxHealth; // Додано максимальне здоров'я
-    private int armor;
+    private int maxHealth;
+    private int armor; //броня
     private int attackDamage;
-    private double avoidance;
+    private double avoidance;// ухилення
 
-    //Конструктор
+
     public Droid(String name, int health, int armor, int attackDamage, double avoidance) {
         this.name = name;
         this.health = health;
-        this.maxHealth = health; // Ініціалізуємо maxHealth
+        this.maxHealth = health;
         this.armor = armor;
         this.attackDamage = attackDamage;
         this.avoidance = avoidance;
     }
 
-    //Гетери і сетери
+
     public String getName() {
         return name;
     }
@@ -34,7 +34,6 @@ public abstract class Droid {
         return health;
     }
 
-    // Оновлено setHealth для врахування maxHealth
     public void setHealth(int health) {
         if (health < 0) {
             this.health = 0;
@@ -45,7 +44,6 @@ public abstract class Droid {
         }
     }
 
-    // Додано геттер для maxHealth
     public int getMaxHealth() {
         return maxHealth;
     }
@@ -105,19 +103,17 @@ public abstract class Droid {
         double randomValue = Math.random();
 
         if (randomValue < avoidance) {
-            // System.out.println(getName() + " ухилився від атаки!"); // Прибираємо вивід
-            return true; // true = ухилився
+            return true;
         }
 
         int reducedDamage = Math.max(0, damage);
         health -= reducedDamage;
-        // System.out.println(getName() + " отримав " + reducedDamage + " шкоди!"); // Прибираємо вивід
 
         if (health < 0) {
             health = 0;
         }
 
-        return false; // Повертаємо false, якщо дроїд отримав шкоду
+        return false;
     }
 
 }

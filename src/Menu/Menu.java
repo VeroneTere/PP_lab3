@@ -17,8 +17,6 @@ import java.util.Random;
 public class Menu {
     private List<Droid> droids = new ArrayList<>();
     private Scanner scanner = new Scanner(System.in);
-    private Random random = new Random();
-    private List<String> battleLog = new ArrayList<>();
     private Arena currentArena;
 
     //Кольори
@@ -28,25 +26,18 @@ public class Menu {
     private static final String ANSI_YELLOW = "\u001B[33m";
     private static final String ANSI_CYAN = "\u001B[36m";
 
-    // Новий метод для ASCII Art
-    private void showTitle() {
-        // ... (Без змін)
-    }
-
-    // *** НОВИЙ БЕЗПЕЧНИЙ МЕТОД ДЛЯ ЗЧИТУВАННЯ ЧИСЕЛ ***
-    private int readIntInput() {
+      private int readIntInput() {
         while (true) {
             try {
                 return scanner.nextInt();
             } catch (InputMismatchException e) {
                 System.out.println(ANSI_RED + "Помилка: Будь ласка, введіть число." + ANSI_RESET);
-                scanner.next(); // Очищуємо буфер сканера від неправильного введення
+                scanner.next();
             }
         }
     }
 
     public void showMenu() throws IOException {
-        showTitle(); // Показуємо заставку при старті
         while (true) {
             System.out.println(ANSI_CYAN + "\n Меню:" + ANSI_RESET);
             System.out.println(ANSI_GREEN + "1. Список дроїдів (детально)" + ANSI_RESET);
@@ -59,7 +50,7 @@ public class Menu {
             System.out.println(ANSI_YELLOW + "8. Відтворити бій з файлу" + ANSI_RESET);
             System.out.println(ANSI_RED + "9. Вийти з програми" + ANSI_RESET);
 
-            int choice = readIntInput(); // ВИПРАВЛЕНО
+            int choice = readIntInput();
             switch (choice) {
                 case 1 -> showDroids();
                 case 2 -> createDroid();
@@ -77,8 +68,6 @@ public class Menu {
             }
         }
     }
-
-    // ... (showDroids, showDroidList без змін)
 
     private void showDroids() {
         if(droids.isEmpty()) {
@@ -110,20 +99,18 @@ public class Menu {
         }
 
         System.out.println("Виберіть дроїдів для битви серед доступних: ");
-        showDroidList(); // Використовуємо короткий список
-
+        showDroidList();
         System.out.print("Оберіть першого бійця (номер): ");
-        int droid1Index = readIntInput() - 1; // ВИПРАВЛЕНО
+        int droid1Index = readIntInput() - 1;
         System.out.print("Оберіть другого бійця (номер): ");
-        int droid2Index = readIntInput() - 1; // ВИПРАВЛЕНО
+        int droid2Index = readIntInput() - 1;
 
-        // (Додати перевірку індексів)
 
         Droid droid1 = droids.get(droid1Index);
         Droid droid2 = droids.get(droid2Index);
 
         System.out.println("Виберіть арену для бою:");
-        chooseArena(); // Обираємо арену
+        chooseArena();
 
         if (currentArena == null) {
             System.out.println(ANSI_RED + "Арену не обрано! Повернення в меню." + ANSI_RESET);
@@ -138,7 +125,7 @@ public class Menu {
     private void saveFightToFile(String battleLog) {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter("Fight_logs.txt", true))) {
             writer.write(battleLog);
-            writer.write("\n"); // Додаємо новий рядок для розділення боїв
+            writer.write("\n");
         } catch (IOException e) {
             System.out.println(ANSI_RED + "Помилка збереження битви: " + e.getMessage() + ANSI_RESET);
         }
@@ -167,7 +154,7 @@ public class Menu {
         System.out.println(ANSI_GREEN + "6. Снайпер дроїд" + ANSI_RESET);
 
 
-        int droidType = readIntInput(); // ВИПРАВЛЕНО
+        int droidType = readIntInput();
         System.out.println(ANSI_CYAN + "Дайте ім'я обраному бійцю: " + ANSI_RESET);
         String name = scanner.next();
 
@@ -190,18 +177,17 @@ public class Menu {
 
     private void chooseArena() {
         List<Arena> arenas = new ArrayList<>();
-        arenas.add(new Arena("Forest Arena", 0.2, 0.1)); // +20% до шансу ухилення, +10% до шкоди
-        arenas.add(new Arena("Desert Arena", 0.05, 0.2)); // +5% до ухилення, +20% до шкоди
-        arenas.add(new Arena("Ice Arena", 0.1, -0.1)); // +10% до ухилення, -10% до шкоди
-        arenas.add(new Arena("Magnetic Field Arena", 0.15, 0)); // +15% до ухилення, без змін до шкоди
-        arenas.add(new Arena("Volcano Arena", 0, 0.25)); // +25% до шкоди, без змін до ухилення
+        arenas.add(new Arena("Лісна арена", 0.2, 0.1)); // +20% до шансу ухилення, +10% до шкоди
+        arenas.add(new Arena("Пустинна арена", 0.05, 0.2)); // +5% до ухилення, +20% до шкоди
+        arenas.add(new Arena("Крижана арена", 0.1, -0.1)); // +10% до ухилення, -10% до шкоди
+        arenas.add(new Arena("Арена з магнітним полем ", 0.15, 0)); // +15% до ухилення, без змін до шкоди
+        arenas.add(new Arena("Вулканічна арена", 0, 0.25)); // +25% до шкоди, без змін до ухилення
 
-        // Вибір арени користувачем
         System.out.println(ANSI_CYAN + "Виберіть арену для битви:" + ANSI_RESET);
         for (int i = 0; i < arenas.size(); i++) {
             System.out.println((i + 1) + ". " + arenas.get(i).getName());
         }
-        int choice = readIntInput() - 1; // ВИПРАВЛЕНО
+        int choice = readIntInput() - 1;
 
         if (choice < 0 || choice >= arenas.size()) {
             System.out.println(ANSI_RED + "Неправильний вибір арени." + ANSI_RESET);
@@ -211,19 +197,17 @@ public class Menu {
         Arena selectedArena = arenas.get(choice);
         System.out.println(ANSI_GREEN + "Обрана арена: " + selectedArena.getName() + ANSI_RESET);
 
-        // Створення BattleSettings і застосування модифікаторів арени до дроїдів
         BattleSettings battleSettings = new BattleSettings(selectedArena);
         for (Droid droid : droids) {
             battleSettings.applyModifiers(droid);
         }
 
-        // Збереження вибраної арени
         currentArena = selectedArena;
     }
 
 
     private void startTeamBattle() {
-        if (droids.size() < 4) { // Потрібно принаймні 4 для 2v2
+        if (droids.size() < 4) {
             System.out.println(ANSI_RED + "Недостатньо дроїдів для командного бою (потрібно 4)." + ANSI_RESET);
             return;
         }
@@ -234,9 +218,7 @@ public class Menu {
         System.out.println("Виберіть дроїдів для команди 2 (2 дроїда):");
         List<Droid> team2 = selectDroidsForTeam(2);
 
-        // (Додати перевірку, щоб дроїди не повторювались)
-
-        System.out.println("Виберіть арену для командного бою:");
+         System.out.println("Виберіть арену для командного бою:");
         chooseArena();
 
         if (currentArena == null) {
@@ -244,7 +226,6 @@ public class Menu {
             return;
         }
 
-        // застосування модифікаторів арени для команд
         BattleSettings settings = new BattleSettings(currentArena);
         team1.forEach(settings::applyModifiers);
         team2.forEach(settings::applyModifiers);
@@ -258,18 +239,15 @@ public class Menu {
         System.out.println("Оберіть " + teamSize + " дроїда(ів):");
 
         for (int i = 0; i < teamSize; i++) {
-            showDroidList(); // Використовуємо короткий список
+            showDroidList();
             System.out.print("Вибір " + (i + 1) + ": ");
-            int droidIndex = readIntInput() - 1; // ВИПРАВЛЕНО
-
-            // (Додати перевірку індексу та чи дроїд вже не у команді)
+            int droidIndex = readIntInput() - 1;
 
             team.add(droids.get(droidIndex));
             System.out.println(ANSI_GREEN + droids.get(droidIndex).getName() + " додано до команди." + ANSI_RESET);
         }
         return team;
     }
-
 
     private void readAboutDroids() {
         System.out.println(ANSI_YELLOW + "Види дроїдів" + ANSI_RESET);
@@ -303,15 +281,15 @@ public class Menu {
 
     private void readAboutArenas() {
         System.out.println(ANSI_YELLOW + "Види арен" + ANSI_RESET);
-        System.out.println(ANSI_CYAN + "Forest Arena: " + ANSI_RESET);
+        System.out.println(ANSI_CYAN + "Лісна арена: " + ANSI_RESET);
         System.out.println("+20% до шансу ухилення, +10% до шкоди.\n\n");
-        System.out.println(ANSI_CYAN + "Desert Arena: " + ANSI_RESET);
+        System.out.println(ANSI_CYAN + "Пустинна арена: " + ANSI_RESET);
         System.out.println("+5% до ухилення, +20% до шкоди.\n\n");
-        System.out.println(ANSI_CYAN + "Ice Arena: " + ANSI_RESET);
+        System.out.println(ANSI_CYAN + "Крижана арена: " + ANSI_RESET);
         System.out.println("+10% до ухилення, -10% до шкоди.\n\n");
-        System.out.println(ANSI_CYAN + "Magnetic Field Arena: " + ANSI_RESET);
+        System.out.println(ANSI_CYAN + "Арена з магнітним полем: " + ANSI_RESET);
         System.out.println("+15% до ухилення, без змін до шкоди.\n\n");
-        System.out.println(ANSI_CYAN + "Volcano Arena: " + ANSI_RESET);
+        System.out.println(ANSI_CYAN + "Вулканічна арена: " + ANSI_RESET);
         System.out.println("+25% до шкоди, без змін до ухилення.\n\n");
     }
 }

@@ -28,8 +28,8 @@ public class TeamVsTeam {
         this.team1 = team1;
         this.team2 = team2;
         System.out.println(ANSI_CYAN + "--- Застосування командних здібностей ---" + ANSI_RESET);
-        applySpecialAbilities(team1); // Виклик є
-        applySpecialAbilities(team2); // Виклик є
+        applySpecialAbilities(team1);
+        applySpecialAbilities(team2);
         System.out.println(ANSI_CYAN + "----------------------------------------" + ANSI_RESET);
         try {
             writer = new BufferedWriter(new FileWriter("Fight_logs.txt"));
@@ -39,7 +39,7 @@ public class TeamVsTeam {
     }
 
     public void startBattle() {
-        Interface.printBattleStart(team1, team2); // Візуальний старт
+        Interface.printBattleStart(team1, team2);
         boolean isTeam1Turn = Math.random() < 0.5;
 
         while (areTeamsAlive()) {
@@ -155,15 +155,11 @@ public class TeamVsTeam {
         }
     }
 
-    //
-    // *** ОСЬ ВИПРАВЛЕННЯ (МЕТОД ПОВЕРНУТО) ***
-    //
     private void applySpecialAbilities(List<Droid> team) {
         for (Droid droid : team) {
             if (droid.isMedic()) {
                 healHalfTeam(team);
             } else if (droid.isSpy()) {
-                // Виправлено 15 на 0.15
                 increaseAvoidance(team, 0.15);
             } else if (droid.isGuardian()) {
                 increaseAttackPower(team, 10);
@@ -214,10 +210,10 @@ public class TeamVsTeam {
             int actualDamage = Math.max(0, attacker.getAttackDamage() - target.getArmor());
 
             boolean avoided = target.takeDamage(actualDamage);
-            Interface.printAttack(attacker.getName(), target.getName(), actualDamage, avoided); // Візуалізація атаки
+            Interface.printAttack(attacker.getName(), target.getName(), actualDamage, avoided);
 
             if (!avoided) {
-                System.out.println("  " + Interface.getHealthBar(target)); // Показуємо хелсбар цілі
+                System.out.println("  " + Interface.getHealthBar(target));
             }
 
             if (!target.isAlive()) {
@@ -225,7 +221,6 @@ public class TeamVsTeam {
             }
 
             try {
-                // Лог залишаємо простим
                 writer.write(attacker.getName() + " атакує " + target.getName() + " на " + actualDamage + " HP!\n");
                 if (!target.isAlive()) {
                     writer.write(target.getName() + " був знищений!\n");

@@ -18,7 +18,6 @@ public class DroidVsDroid {
     }
 
     public void startBattle() {
-        // StringBuilder battleLog = new StringBuilder(); // Більше не потрібен
         Interface.printBattleStart(droid1.getName(), droid2.getName());
         System.out.println(Interface.getHealthBar(droid1));
         System.out.println(Interface.getHealthBar(droid2) + "\n");
@@ -60,6 +59,5 @@ public class DroidVsDroid {
         }
 
         Interface.printWinner(droid1.isAlive() ? droid1.getName() : droid2.getName());
-        // System.out.println(battleLog.toString()); // Більше не потрібно
-    }
+         }
 }
